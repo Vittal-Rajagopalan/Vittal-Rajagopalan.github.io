@@ -268,10 +268,11 @@ dialog.pm::backdrop{background:rgba(4,6,9,.78);backdrop-filter:blur(6px);-webkit
 dialog.pm[open]{animation:pmIn .5s var(--ease)}
 dialog.pm[open]::backdrop{animation:fade .4s ease both;opacity:0}
 @keyframes pmIn{from{opacity:0;transform:translateY(24px) scale(.98)}}
-.pm-in{display:grid;grid-template-columns:1.25fr 1fr;height:min(720px,calc(100vh - 32px));height:min(720px,calc(100dvh - 32px))}
+.pm-in{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);height:min(720px,calc(100vh - 32px));height:min(720px,calc(100dvh - 32px))}
 .pm-media{background:#070a0e;display:flex;flex-direction:column;min-height:0}
-.pm-stage{position:relative;flex:1;min-height:300px;display:grid;place-items:center;padding:20px}
+.pm-stage{position:relative;flex:1;min-height:300px;display:grid;grid-template-columns:minmax(0,1fr);place-items:center;padding:20px}
 .pm-stage img{max-width:100%;max-height:min(62vh,620px);object-fit:contain;border-radius:4px;animation:fade .45s ease both;opacity:0}
+.pm-full{display:block;max-width:100%;cursor:zoom-in}
 .pm-stage .ph{position:absolute;inset:0}
 .pm-arrow{position:absolute;top:50%;width:44px;height:44px;margin-top:-22px;border-radius:50%;background:rgba(10,14,19,.7);border:1px solid var(--line2);display:grid;place-items:center;transition:border-color .25s,background .25s}
 .pm-arrow:hover{border-color:var(--acc);background:var(--acc-soft)}
@@ -303,7 +304,7 @@ dialog.pm[open]::backdrop{animation:fade .4s ease both;opacity:0}
 .pm-close svg{width:16px;height:16px}
 @media (max-width:860px){
   dialog.pm{overflow-y:auto}
-  .pm-in{grid-template-columns:1fr;height:auto}
+  .pm-in{grid-template-columns:minmax(0,1fr);height:auto}
   .pm-stage{min-height:220px}
   .pm-stage img{max-height:46vh}
   .pm-text{overflow:visible;padding:24px 22px 0}
@@ -491,6 +492,34 @@ const PROJECTS = [
     images: ["images/NIST1.jpg","images/NIST2.png","images/NIST3.jpg"],
     link: "",
   },
+  { title: "Air engine design",
+  category: "Mechanical design",
+  summary: "A da Vinci-style flying machine with flapping wings driven by a two-cylinder air engine. Our team of 4 modelled the full machine and made engineering drawings for each subpart.",
+  role: "Structure and linkage design",
+  affiliation: "ME 164, team of 4",
+  skills: "Design, NX, GD&T, CAD",
+  status: "Completed 2026",
+  details: [
+    "Modelled the structure and the linkage system that turns the engine's spinning motion into the flapping of the wings",
+    "Drew the ash wood upper chassis frame, including the tail, and the slotted aluminum wing spar clevis in the linkage",
+    "Checked teammates' drawings, including the engine cylinder and wing sheets shown here",
+    "Specified materials, surface finishes and tolerances on the drawings, with the clevis pin hole held to +.0006/-.0000 in"
+  ],
+  images: [
+    "images/DAVINCI_FINAL_ASSEMBLY6ForPrint.png",
+    "images/DAVINCI_FINAL_ASSEMBLY5ForPrint.png",
+    "images/flywheelExploded.png",
+    "images/DAVINCI_FINAL_ASSEMBLY.png",
+    "images/WING_SPAR_CLEVIS_25.jpg",
+    "images/UPPER_CHASSIS_FRAME_1_32.jpg",
+    "images/UPPER_CHASSIS_FRAME_2_32.jpg",
+    "images/WING_SUBASSEMBLY_(D28)_page-0001.jpg",
+    "images/WING_FRAME_(D29)_page-0001.jpg",
+    "images/CYLINDER_A_1(D5)_page-0001.jpg",
+    "images/airEngine.png"
+  ],
+  link: ""
+  },
   { title: "Reaction Control Wheel for Rocket Launch Structure", category: "Mechanical design", summary: "Building a reaction control wheel to stabilize the launch structure of a balloon mounted rocket",
   role: "",
   affiliation: "Purdue Orbital",
@@ -573,17 +602,6 @@ const PROJECTS = [
   link: ""
   },
 
-  { title: "Air engine design",
-  category: "Mechanical design",
-  summary: "Designing a system operated by a pressurized air engine, modelled and designed with true GD&T manufacturability standards",
-  role: "",
-  affiliation: "ME 164",
-  skills: "Design, NX, GD&T, CAD",
-  status: "In Progress",
-  details: [],
-  images: ["images/DAVINCI_FINAL_ASSEMBLY6ForPrint.png", "images/DAVINCI_FINAL_ASSEMBLY5ForPrint.png", "images/flywheelExploded.png", "images/DAVINCI_FINAL_ASSEMBLY.png", "images/airEngine.png"],
-  link: ""
-  },
   {
     title: "Land-traversing rover",
     category: "Robotics",
@@ -821,7 +839,7 @@ function openProject(i, img = 0) {
   <div class="pm-in">
     <div class="pm-media">
       <div class="pm-stage">
-        ${n ? `<img src="${esc(p.images[curImg])}" alt="${esc(p.title)}, image ${curImg + 1} of ${n}">` : placeholder(p)}
+        ${n ? `<a class="pm-full" href="${esc(p.images[curImg])}" target="_blank" rel="noopener" title="Open full size"><img src="${esc(p.images[curImg])}" alt="${esc(p.title)}, image ${curImg + 1} of ${n} (opens full size)"></a>` : placeholder(p)}
         ${n > 1 ? `<button class="pm-arrow l" data-img="${curImg - 1}" aria-label="Previous image">${ICON.left}</button><button class="pm-arrow r" data-img="${curImg + 1}" aria-label="Next image">${ICON.arrow}</button>` : ""}
       </div>
       ${n > 1 ? `<div class="pm-thumbs">${p.images.map((s, j) => `<button class="${j === curImg ? "on" : ""}" data-img="${j}" aria-label="Show image ${j + 1}"><img src="${esc(s)}" alt="" loading="lazy"></button>`).join("")}</div>` : ""}
@@ -841,6 +859,8 @@ function openProject(i, img = 0) {
   if (!pm.open) { pm.showModal(); document.documentElement.classList.add("lock"); }
   else $(".pm-text", pm).scrollTop = 0;
   $(".pm-close", pm).focus({ preventScroll: true });
+  const strip = $(".pm-thumbs", pm), on = strip && $(".on", strip);   // keep the selected thumbnail in view
+  if (on) strip.scrollLeft += on.getBoundingClientRect().left - strip.getBoundingClientRect().left - (strip.clientWidth - on.offsetWidth) / 2;
 }
 function showImg(j) {
   if (!cur || cur.images.length < 2) return;
